@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1218">
+<title>Kaiser | World Map</title>
+<link rel="stylesheet" href="map.css">
+</head>
+<body>
+<div id="world"><canvas id="ground"></canvas><canvas id="map"></canvas></div>
+
+<header id="find" class="panel">
+  <div id="title"><b>Kaiser</b><span>The known world · June</span></div>
+  <div id="seek"><label><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.7 12.7 17 17"/></svg><input placeholder="Find a place or creature" aria-label="Find a place or creature" spellcheck="false" autocomplete="off"><kbd>/</kbd></label>
+  <button id="ruler" title="Measure a distance (M)" aria-label="Measure a distance"><svg viewBox="0 0 20 20"><path d="M2.5 13.5 13.5 2.5 17.5 6.5 6.5 17.5ZM5.5 10.5 7.3 12.3M8 8 9 9M10.5 5.5 12.3 7.3"/></svg></button></div>
+  <ul></ul>
+  <div id="measure" hidden></div>
+</header>
+
+<nav id="ctl" class="panel" aria-label="Map controls">
+  <a href="../" title="Read the story" aria-label="Read the story"><svg viewBox="0 0 20 20"><path d="M10 5.5C8 4 5.5 3.6 2.5 3.8V15.6C5.5 15.4 8 15.8 10 17.2 12 15.8 14.5 15.4 17.5 15.6V3.8C14.5 3.6 12 4 10 5.5ZM10 5.5V17.2"/></svg></a><hr>
+  <button id="key" title="Layers and legend" aria-label="Layers and legend"><svg viewBox="0 0 20 20"><path d="M10 3 17.5 7 10 11 2.5 7ZM3 10.6 10 14.4 17 10.6M3 13.8 10 17.6 17 13.8"/></svg></button><hr>
+  <button id="zin" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4V16M4 10H16"/></svg></button>
+  <button id="zout" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10H16"/></svg></button><hr>
+  <button id="zre" title="The whole map" aria-label="The whole map"><svg viewBox="0 0 20 20"><path d="M3 7.5V3H7.5M12.5 3H17V7.5M17 12.5V17H12.5M7.5 17H3V12.5"/></svg></button>
+</nav>
+
+<section id="legend" class="panel" hidden></section>
+<aside id="info" class="panel" hidden><button title="Close (Esc)" aria-label="Close">✕</button><div></div></aside>
+<div id="tip" class="panel" hidden></div>
+<div id="def" class="panel" role="tooltip" hidden></div>
+<div id="scale"><i></i><span></span></div>
+<div id="load"><b>Kaiser</b><em>The known world</em><div class="bar"><i></i></div><span>starting</span></div>
+
+<!-- data/ holds the places, written by hand, made.js the texts that docs/build.mjs takes from the wiki's .md pages, render/ works out the world, app/ is the camera, the ground's shader, the marks and the panels. The files that hand their code to part() run step by step (app/run.js), and the ones that draw marks add a layer to the view (app/view.js) -->
+<script src="app/ground.js"></script>
+<script src="app/view.js"></script>
+<script>const PARTS=[], part=f=>PARTS.push(f);</script>
+<script src="data/realms.js"></script>
+<script src="data/towns.js"></script>
+<script src="data/forts.js"></script>
+<script src="data/villages.js"></script>
+<script src="data/domes.js"></script>
+<script src="data/lands.js"></script>
+<script src="data/waters.js"></script>
+<script src="data/roads.js"></script>
+<script src="data/resources.js"></script>
+<script src="data/nature.js"></script>
+<script src="data/wild.js"></script>
+<script src="made.js"></script>
+<script src="render/helpers.js"></script>
+<script src="render/spec.js"></script>
+<script src="render/warp.js"></script>
+<script src="render/land.js"></script>
+<script src="render/regions.js"></script>
+<script src="render/biomes.js"></script>
+<script src="render/features.js"></script>
+<script src="render/forms.js"></script>
+<script src="render/life.js"></script>
+<script src="render/relief.js"></script>
+<script src="render/water.js"></script>
+<script src="render/roads.js"></script>
+<script src="render/domes.js"></script>
+<script src="render/hearts.js"></script>
+<script src="render/terrain.js"></script>
+<script src="app/icons.js"></script>
+<script src="app/creatures.js"></script>
+<script src="app/places.js"></script>
+<script src="app/plots.js"></script>
+<script src="app/carve.js"></script>
+<script src="app/sky.js"></script>
+<script src="app/marks.js"></script>
+<script src="app/hover.js"></script>
+<script src="app/legend.js"></script>
+<script src="app/measure.js"></script>
+<script src="app/search.js"></script>
+<script src="app/run.js"></script>
+</body>
+</html>

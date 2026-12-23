@@ -1,0 +1,74 @@
+Kaiser Lisansı
+
+Telif hakkı (c) 2026 hamzayslmn (https://github.com/hamzayslmn)
+
+1. Site tasarımı serbesttir
+
+   "Site tasarımı", frontend/ klasöründeki kod, stil ve sayfa düzenidir. Bu klasördeki
+   görseller, adlar ve hikâye metinleri tasarıma girmez. Site tasarımını ticari olmayan
+   her amaçla kopyalayabilir, değiştirebilir ve paylaşabilirsiniz. Paylaştığınız kopyaya
+   bu lisansı ekleyin.
+
+2. Geri kalan her şeyin hakları saklıdır
+
+   Bu depodaki hikâyeler, karakterler, yaratıklar, dünya, yerler, büyü sistemi, adlar,
+   wiki, harita (kodu ve çizimleri dâhil), kapaklar, görseller ve site tasarımı dışında
+   kalan bütün dosyalar yazara aittir. Bunları okuyabilir, bağlantısını paylaşabilir ve
+   yasanın izin verdiği ölçüde kaynak göstererek alıntılayabilirsiniz. Yazardan yazılı
+   izin almadan kopyalayamaz, yeniden yayımlayamaz, çeviremez, uyarlayamaz, bunlardan
+   yeni eser türetemez ve bunları yapay zekâ eğitiminde kullanamazsınız.
+
+3. Ticari kullanım izne bağlıdır
+
+   Site tasarımı dâhil, bu depodaki herhangi bir şeyi para kazanmak için kullanmadan
+   önce yazardan yazılı izin alın. İzin için https://github.com/hamzayslmn adresinden
+   yazara ulaşın.
+
+4. Üçüncü taraf bileşenleri
+
+   Başkalarına ait kütüphane, simge ve araçlar kendi lisanslarına bağlı kalır.
+
+5. Garanti verilmez
+
+   Her şey olduğu gibi sunulur. Yazar, kullanımdan doğan zararlardan sorumlu değildir.
+
+Türkçe metin ile İngilizce çevirisi ayrışırsa Türkçe metin geçerlidir.
+
+
+------------------------------------------------------------------------------------------
+
+
+Kaiser License (English translation)
+
+Copyright (c) 2026 hamzayslmn (https://github.com/hamzayslmn)
+
+1. The site design is free to copy
+
+   "Site design" means the code, styles and page layout in the frontend/ folder. Images,
+   names and story text in that folder are not part of it. You may copy, change and share
+   the site design for any non-commercial purpose. Include this license with any copy
+   you share.
+
+2. All rights reserved on everything else
+
+   The stories, characters, creatures, world, places, magic system, names, wiki, map (its
+   code and drawings included), covers, images and every other file in this repository
+   outside the site design belong to the author. You may read them, share links to them,
+   and quote them with credit as far as the law allows. Without the author's written
+   permission you may not copy, republish, translate or adapt them, make derivative works
+   from them, or use them to train AI models.
+
+3. Commercial use needs permission
+
+   Get the author's written permission before using anything in this repository, the site
+   design included, to make money. Reach the author at https://github.com/hamzayslmn.
+
+4. Third-party components
+
+   Libraries, icons and tools made by others stay under their own licenses.
+
+5. No warranty
+
+   Everything is provided as is. The author is not liable for damages arising from its use.
+
+If the Turkish text and this translation differ, the Turkish text governs.

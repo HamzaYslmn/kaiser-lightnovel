@@ -3,7 +3,7 @@
 //   ### Tundra `ice_tundra`, then - Label: text     in world/grounds.md: a kind of ground -> GROUNDS
 //   - **Rudnik:** text, then - Label: text        in places/: a place on the map -> its words, by its name in map/data/
 //   location: "..."                                 at the head of a chapter: where Kaiser is when it ends -> KAISER
-//   ## Name, then - Size:, - Mana:, - Habitat: ...   in bestiary/: a creature -> the table in bestiary/index.md
+//   ## Name, then - Size:, - Mana:, - Habitat: ...   in bestiary/: a creature -> the table in bestiary/index.md, and all its fields -> SHEETS
 // It stops at a word explained twice, at any such line it cannot read whole, at a creature whose fields are missing or out of order and at
 // a place in map/data/ that names what does not exist, and then writes nothing.
 import {readFileSync, readdirSync, writeFileSync} from 'node:fs';
@@ -57,6 +57,10 @@ for(const w of [...data.ROUTES,...data.LANES,...data.TRAILS]) for(const s of w.s
 for(const b of data.BOATS) for(const s of [b.from,b.to]) known(places,s,b.name,'stop');
 for(const t of data.TRAFFIC) known(ways,t.on,t.who,'way');
 
+// An entry's fields as the side panel shows them: [label, html], a line for each point under it and for each row of a table.
+const sheetOf=part=>part.split(/^- (?=[A-Z][^:\n]*:)/m).slice(1).map(f=>{ const [,label,text]=f.split(/\n\n(?! )/)[0].match(/^([^:]+):([^]*)$/);
+  return [label,text.replace(/\n +\|[-:| ]+\|(?=\n|$)/g,'').replace(/\n +\| (.+) \|(?=\n|$)/g,(_,row)=>`\n  - ${row.replace(/ \| /g,' · ')}`).split(/\n +- /)
+    .map(t=>t.replace(/\s*\(\[§\d+\]\([^)]+\)\)|[,;]?\s*\[§\d+\]\([^)]+\)/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/[*`]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean).join('<br>')]; });
 // The creatures. Each entry has the fields of MUST, each once and all in the order of ORDER, its own extras last, and a bold name for each trick on its Magic line. The table in
 // bestiary/index.md is made from them. Where one lives comes from its marks in map/data/ and from the places its Habitat line names;
 // a creature with neither is listed as having no place yet.
@@ -74,6 +78,7 @@ for(const file of readdirSync(root+'bestiary').filter(f=>f!=='index.md')) for(co
   const words=[...(part.match(/^> \*\*([^*]+):\*\*/m)?.[1].split(' / ')??[]),name].map(w=>w.toLowerCase()), called=new RegExp(`\\b(${words.join('|')})(e?s)?\\b`);
   const live=marks.filter(m=>called.test(m.says)).map(m=>m.dome??m.name), told=NAMED.filter(n=>home.toLowerCase().includes(n.toLowerCase()));
   roster.push({name,file,turkish:turkish.replace(/\*/g,'')||name,size:bold(need('Size').split(' (')[0]).join(', ')||flat(need('Size')).split(',')[0],mana:flat(need('Mana')).match(/^[\w-]+/)[0],tricks:tricks.join(', '),home:home.split(/[;.(]|, (?=thickest)/)[0].trim(),
+    sheet:words.some(w=>owner[w])&&sheetOf(part),
     places:/^everywhere/.test(home)?['everywhere']:[...new Set([...live,...told])], marked:live.length>0}); }
 roster.sort((a,b)=>a.name.localeCompare(b.name));
 const lost=roster.filter(c=>!c.places.length).map(c=>c.name), link=c=>`[${c.name}](${c.file})`;
@@ -89,7 +94,7 @@ for(const n of readdirSync(root+'../chapters').map(f=>+f.match(/^chapter(\d+)\.m
   if(last?.name===at.name) last.to=n; else kaiser.push({from:n,to:n,name:at.name,x:at.x,y:at.y,guess:at.guess}); }
 
 writeFileSync(root+'bestiary/index.md',index.replace(MADE,(_,a,b)=>a+table+b));
-const made={TERMS:terms,...grounds,TURKISH:Object.fromEntries(roster.map(c=>[c.name,c.turkish])),KAISER:kaiser};
+const made={TERMS:terms,...grounds,TURKISH:Object.fromEntries(roster.map(c=>[c.name,c.turkish])),SHEETS:Object.fromEntries(roster.filter(c=>c.sheet).map(c=>[c.name,c.sheet])),KAISER:kaiser};
 writeFileSync(root+'map/made.js',`part(function(){\n// ---------- made ----------\n// Made from the wiki by docs/build.mjs. Do not edit: change the .md and run it again.\n${Object.entries(made).map(([name,texts])=>`const ${name}=${JSON.stringify(texts)};`).join('\n')}\nconst GROUNDS={...BIOMES,...WASTES,...RELIEF};\n// ---------- told ----------\nfor(const [list,words] of [${Object.entries(told).map(([list,words])=>`[${list},${JSON.stringify(words)}]`).join(',\n')}]) for(const p of Object.values(list)) Object.assign(p,words[(${keyOf})(p)]);\n});\n`);
 console.log(`${Object.keys(terms).length} terms, ${Object.keys(grounds.BIOMES).length+Object.keys(grounds.WASTES).length} grounds, ${roster.length} creatures\nNo place yet: ${lost.join(', ')||'none'}`);
 

@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icon-full.png" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
 
     <!-- Primary SEO -->
     <title>Kaiser Dünyası | Türkçe Fantastik Roman</title>
@@ -34,6 +36,17 @@
     <!-- Theme -->
     <meta name="theme-color" content="#0d141b" />
     <meta name="color-scheme" content="dark" />
+
+    <!-- A page the browser kept from before a release asks for files that are gone. Reload once to get the new page -->
+    <script>
+      function renew() {
+        if (Date.now() - (sessionStorage.renewed || 0) < 20000) return;
+        sessionStorage.renewed = Date.now();
+        location.reload();
+      }
+      addEventListener('error', (e) => { if (/^(SCRIPT|LINK)$/.test(e.target.tagName)) renew(); }, true);
+      addEventListener('vite:preloadError', renew);
+    </script>
   </head>
   <body>
     <noscript>

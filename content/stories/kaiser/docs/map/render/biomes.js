@@ -14,7 +14,7 @@ const COVER={ice_tundra:[0,.3,.55,.25],alpine:[0,.5,0,0,.2],taiga:[0,.25,0,.1],t
   marsh:[.35,.6,0,1],badlands:[.35,0,.15,0,.7],karst_spires:[.35,.2,0,0,.9],reg:[.35,0,0,0,.45],cloud_forest:[.7,.3,0,0],geyser_field:[0,0,.35,.2,.6],
   lava_field:[0,0,1,0,.8],salt_pan:[0,0,1,0],tall_steppe:[.35,1.25,0,0],blight_barrens:[.35,.3,.2,0],fungal_forest:[1,.2,0,.1],rime_hollow:[0,0,.7,0],
   hive_wood:[.35,.7,0,0],lime_wood:[.35,.6,0,0],flower_plain:[.35,.8,0,0],honey_flat:[.35,0,.3,0],honey_terraces:[.35,0,0,0],syrup_shore:[.35,.1,0,.45],glass_desert:[.35,0,.8,0],crystal_barrens:[0,0,.5,0,.8],crooked_forest:[.35,.2,0,.55],red_forest:[0,.1,.2,.2],glow_barrens:[0,0,1,.15],peat_bog:[.35,.4,0,.35],
-  shift_marsh:[.35,.35,0,.8],dry_ridge:[.35,.1,0,0,.2]};
+  shift_marsh:[.35,.35,0,.8],dry_steppe:[.35,.45,0,0],dry_ridge:[.35,.1,0,0,.2]};
 // how wooded open country is at a point, 0..1: trees keep to hollows, slopes and river banks, and thin out into single crowns
 const groves=(x,y,i,h)=>sm(.44,.64,.9*fbm(x*.8+3,y*.8,4)+1.6*cl(Hb[i]-h)+.5*BELT[i]+.5*Math.min(.2,M[i]));
 // Where people plough, 0..1: the whole world holds five or six million, so fields are patches round the human towns and villages
@@ -80,6 +80,8 @@ function bioCol(id,x,y,i,h,d,t,o){
     case 'peat_bog': mx(p[0],p[1],fbm(x*1.6,y*1.6,3),o); mx(o,[86,92,46],.45*sm(.56,.68,fbm(x*2.2+9,y*2.2,3)),o); mx(o,p[2],.9*sm(.66,.74,vw(x*3.4+2,y*3.4)),o); break;   // black mud, moss, and pools as dark as ink
     case 'shift_marsh':{const v=ridged(x*.7+9,y*.95,3); mx(o,[222,140,170],.75*sm(.6,.72,vw(x*6,y*6))*sm(.42,.56,fbm(x*.9+20,y*.9,3)),o);   // the mat of sulkweed, in flower in June,
       mx(o,p[2],.95*sm(.8,.86,v),o); mx(o,[196,190,128],.7*sm(.95,.98,ridged(x*1.1+31,y*1.1,2))*sm(.8,.74,v),o); break;}   // open channels in it, and trails where the leaves have shut behind something
+    case 'dry_steppe':{const q=bed(x,y)+.16*(fbm(x*2,y*2,3)-.5), dry=sm(.55,.42,q), pan=Math.max(sm(.55,.62,fbm(x*.8+14,y*.8,3))*sm(.10,.03,M[i])*sm(.6,1,q),dry); mx(p[0],p[1],sm(.35,.65,fbm(x*1.1,y*1.1+5,3)),o); mx(o,[128,126,104],.45*sm(.6,.74,vw(x*7,y*7)),o);   // bare clay, grey wormwood in tufts,
+      mx(o,p[2],.8*pan,o); mx(o,[132,114,86],.6*sm(.14,.02,Math.abs(q-.62)),o); mx(o,[226,216,192],.8*dry,o); o[8]=.85*pan; o[7]*=1-pan; break;}   // pale flats where the mud cracked, and the dried lake's bed inside its old shore
     case 'dry_ridge': mx(o,p[2],.5*sm(.55,.7,vw(x*5,y*5)),o); o[3]=.35*sm(.72,.8,vw(x*4+7,y*4)); break;   // gravel and thin grass, with single trees
   }
   return o;
@@ -93,15 +95,16 @@ function owners(x,y){let a=-1,ta=9,b=-1,tb=9;
 // how much of a dome's secondary biome shows here: the rim of an inward dome, the side the rain falls on, relief, coast, or patches
 const SECOND=new Map(DOMES.map(d=>{const s=d.second; return [d,SEAB(d.biome)||!s||SEAB(s)||s==='violet_mire'?'':d.inward?'rim':d.rain!=null?'lee':   // mires come only from their zones
   /alpine|taiga|cloud_highland|karst_spires|cloud_forest/.test(s)?'high':/mangrove|thorn_scrub/.test(s)?'coast':'patch'];}));
-function secW(d,t,x,y,i){const where=SECOND.get(d); return !where?0:where==='rim'?sm(.5,.9,t+.3*(fbm(x*.3+d.x,y*.3+d.y,3)-.5)):where==='high'?sm(.08,.16,M[i])
+function secW(d,t,x,y,i){const where=SECOND.get(d); return !where?0:where==='rim'?sm(...d.core||[.5,.9],t+.3*(fbm(x*.3+d.x,y*.3+d.y,3)-.5)):where==='high'?sm(.08,.16,M[i])
     :where==='coast'?sm(1.3,.8,dSea[i]):where==='lee'?sm(-.12,.2,((x-d.x)*Math.cos(d.rain)+(y-d.y)*Math.sin(d.rain))/d.r+.5*(fbm(x*.4,y*.4,3)-.5)):sm(.58,.64,fbm(x*.25+d.x,y*.25+d.y,3));}
 // a dome's land colour: its biome, turned toward the dome's own tint and as wooded as it says, and its secondary where secW calls for it (the heart is painted in hearts.js)
+const dye=(o,c)=>{const l=.6+.4*lumOf(o)/lumOf(c); for(let j=0;j<3;j++) o[j]+=(c[j]*l-o[j])*c[3];};   // the biome's own light and dark stay
 function domeLand(k,t,x,y,i,h,o){
   const d=DOMES[k], w=secW(d,t,x,y,i), c=d.tint;
   bioCol(biomeOf(d,true),x,y,i,h,d,t,o);
-  if(c){const l=.6+.4*lumOf(o)/lumOf(c); for(let j=0;j<3;j++) o[j]+=(c[j]*l-o[j])*c[3];}   // the biome's own light and dark stay
+  if(c) dye(o,c);
   if(d.cover!=null) o[3]=cl(o[3]*d.cover);
-  if(w>0) mixAll(o,bioCol(d.second,x,y,i,h,d,t,bS),w,o);
+  if(w>0){bioCol(d.second,x,y,i,h,d,t,bS); if(d.tint2) dye(bS,d.tint2); mixAll(o,bS,w,o);}
   return o;
 }
 // the biome a point shows: the last zone over it, else the secondary where it wins, else the primary

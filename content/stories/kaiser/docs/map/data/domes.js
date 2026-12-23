@@ -10,11 +10,12 @@ part(function(){
 // The words are in places/domes.md, under the same name.
 // biome, second: the ground, and what it mixes with (keys of world/grounds.md)
 // inward: mana bends the land toward the heart, so the first biome holds the inside and the second only the rim
+// core: where the one gives way to the other, in radii from the well; [.5, .9] if it does not say
 // oasis: a desert with a green ring round the well
 // heart: what the mana did to the ground at the well (Hearts in world/grounds.md; render/hearts.js paints each)
 // realm: who holds the dome (realms.js); without one it is wild
 // What sets a dome apart from its neighbours (render/biomes.js and forms.js draw it):
-// tint: the colour its ground turns toward, and how far, 0..1; cover: how much of its biome's trees it has, 1 as the biome says
+// tint: the colour its ground turns toward, and how far, 0..1; tint2: the same for its second biome; cover: how much of its biome's trees it has, 1 as the biome says
 // form: the shape of its ground {kind (FORMS), turn: degrees, ink: the colour laid bare, and how much still grows there, k: how tall,
 //   high: on steep ground too}. It is painted on and moves no river, road or height
 // rain: the side the rain falls on, in radians from east by way of south; the second biome lies there
@@ -30,7 +31,8 @@ const DOMES=[
 
   // ---- the North Continent
   {name:'Ozerno', x:51, y:33, r:8.5, biome:'woodland', second:'taiga', heart:'drowned', realm:'ozerna'},
-  {name:'Velika Step', x:79, y:42, r:9, biome:'tall_steppe', second:'steppe', inward:true, heart:'pit'},
+  {name:'Velika Step', x:79, y:42, r:9, biome:'tall_steppe', second:'steppe', inward:true, core:[.2,.46], heart:'pit',
+    tint2:[186,163,102,.68]},
   {name:'Nubila', x:134, y:50, r:9, biome:'cloud_forest', second:'cloud_highland', inward:true, heart:'knot'},
   {name:'Koed Maur', x:17, y:38, r:5, biome:'old_forest', second:'temperate_forest', heart:'held', realm:'ithrien'},
   {name:'Silva Frigida', x:92, y:24, r:8, biome:'taiga', second:'ice_tundra', heart:'knot'},

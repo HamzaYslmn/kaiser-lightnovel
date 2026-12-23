@@ -2,7 +2,7 @@
 // Reads content/stories/<book>/book.json (title, about) and its chapters/*.mdx, and gives the site:
 //   • virtual:books       every book with its chapters' titles, covers and reading times
 //   • import '*.mdx'      { html, raw }: the text is made into HTML here, so no markdown parser reaches the reader
-//   • reader/<book>/<chapter>.html   a real page per chapter, so a shared or refreshed link opens
+//   • reader/<book>/ and reader/<book>/<chapter>   a real page each, so a shared or refreshed link opens
 //   • 404.html, sitemap.xml, robots.txt
 
 import { existsSync, readdirSync, readFileSync } from 'fs';
@@ -95,7 +95,7 @@ export default function stories(dir: string, siteUrl: string): Plugin {
       const front = (b: (typeof books)[number]) => cover(b.slug, b.pages[0].cover);
       const person = { '@type': 'Person', name: 'hamzayslmn', url: 'https://github.com/hamzayslmn' };
       const cards = books.map((b) => ({
-        '@type': 'Book', name: b.title, description: b.about, image: front(b) || undefined, url: `${siteUrl}/reader/${b.slug}/${b.pages[0].slug}`,
+        '@type': 'Book', name: b.title, description: b.about, image: front(b) || undefined, url: `${siteUrl}/reader/${b.slug}/`,
         inLanguage: 'tr-TR', genre: ['Fantastik', 'Isekai'], bookFormat: 'https://schema.org/EBook', author: person,
       }));
       const site = { '@type': 'WebSite', name: 'Kaiser Dünyası', url: `${siteUrl}/`, inLanguage: 'tr-TR', author: person };
@@ -105,18 +105,25 @@ export default function stories(dir: string, siteUrl: string): Plugin {
       index.source = pageOf('');
       emit('404.html', pageOf(''));
 
-      for (const book of books) for (const page of book.pages) {
-        const url = `${siteUrl}/reader/${book.slug}/${page.slug}`;
-        const title = escape(`${page.title} | ${book.title}`);
-        const about = escape(page.body.replace(/^\d+ - |[*_#>]/gm, '').replace(/\s+/g, ' ').slice(0, 170).replace(/ \S*$/, '…'));
+      const write = (fileName: string, path: string, name: string, text: string, image: string, body: string) => {
+        const url = `${siteUrl}/${path}`;
+        const title = escape(name);
+        const about = escape(text);
         urls.push(url);
-        emit(`reader/${book.slug}/${page.slug}.html`, pageOf(cover(book.slug, page.cover) || front(book))
+        emit(fileName, pageOf(image)
           .replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`)
           .replace(/(<link rel="canonical" href=")[^"]*/, (_m, a) => a + url)
           .replace(/(<meta property="og:url" content=")[^"]*/, (_m, a) => a + url)
           .replace(/(<meta (?:property="og|name="twitter):title" content=")[^"]*/g, (_m, a) => a + title)
           .replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, (_m, a) => a + about)
-          .replace(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript><h1>${escape(page.title)}</h1>${toHtml(page.body)}</noscript>`));
+          .replace(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript><h1>${title}</h1>${body}</noscript>`));
+      };
+      for (const book of books) {
+        write(`reader/${book.slug}/index.html`, `reader/${book.slug}/`, `${book.title} | Kaiser Dünyası`, book.about, front(book), `<p>${escape(book.about)}</p>`);
+        for (const page of book.pages) {
+          const about = page.body.replace(/^\d+ - |[*_#>]/gm, '').replace(/\s+/g, ' ').slice(0, 170).replace(/ \S*$/, '…');
+          write(`reader/${book.slug}/${page.slug}.html`, `reader/${book.slug}/${page.slug}`, `${page.title} | ${book.title}`, about, cover(book.slug, page.cover) || front(book), toHtml(page.body));
+        }
       }
 
       emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${

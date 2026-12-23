@@ -128,6 +128,9 @@ dfn svg{display:inline-block;width:26px;height:26px;margin:0 5px 0 0;vertical-al
 #info .g{--key:96px}
 /* the creatures: picture, English name, Turkish name, one to a line */
 #info h5{margin:12px 0 2px;font:500 12px/1.4 var(--sans);color:var(--dim)}
+dfn[data-tr]{cursor:pointer}
+#info .back{margin:0 0 4px;padding:4px 0;background:none;border:0;color:var(--gold);font:inherit;cursor:pointer}
+#info strong{font-weight:600;color:#f7e9c6}
 .life dfn{display:grid;grid-template-columns:28px 1fr 1fr;gap:0 9px;align-items:center;min-height:32px;padding:2px 0;line-height:1.3;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.05)}
 .life dfn:hover{background:rgba(255,255,255,.05)}
 .life svg{width:28px;height:28px;margin:0}

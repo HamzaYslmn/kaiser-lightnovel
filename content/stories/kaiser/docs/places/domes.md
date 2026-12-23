@@ -33,7 +33,8 @@ What sets each dome apart. What its kind of ground is like anywhere, and what st
 - **Velika Step:**
   - Means: great steppe
   - En: East Plain
-  - Seen: The grass closes over a rider's head and lies in one great whorl round the middle.
+  - Seen: Waist-high grass, yellow as straw, over long low hills. Round the well it closes over a rider's head and lies in one great
+    whorl, and in the northeast it thins out on a dry upland of pale clay.
   - Guard: revenants on the field where Volna fell; the ground is blighted round it
 - **Nubila:**
   - Means: clouds

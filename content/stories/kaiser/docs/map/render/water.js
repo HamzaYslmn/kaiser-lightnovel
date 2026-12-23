@@ -86,7 +86,7 @@ for(let n=0;n<40;n++) rnd();   // the lake's shore ice drew these; in June it ha
 for(const [x,y,r] of PONDS) lake(roughen(circle(...fw([x,y]),r,10),.15,.1));
 for(let n=0,tries=0;n<10&&tries<500;tries++){   // cold tundra lakes
   const [x,y]=fw([55+35*rnd(),20+20*rnd()]), i=pix(x,y); if(grp[i]!==GB||!land[i]||M[i]>.05||dSea[i]<1||LIFE[i]<.5) continue;
-  lake(pool(x,y,.25+.35*rnd(),.18+.2*rnd(),rnd()*3)); n++;
+  const q=pool(x,y,.25+.35*rnd(),.18+.2*rnd(),rnd()*3); n++; if(bed(x,y)>.5) lake(q);   // the one on Velika Step's dry upland has dried out
 }
 for(let n=0,tries=0;n<26&&tries<400;tries++){   // closed water pockets in the delta
   const sx=137+9*rnd(), sy=71+8*rnd(), [x,y]=fw([sx,sy]), i=pix(x,y); if(!land[i]||LIFE[i]<.5||Math.hypot(sx-141,sy-75)>4.5) continue;

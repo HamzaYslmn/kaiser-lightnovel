@@ -108,17 +108,27 @@ const noteAt=(()=>{
     const metres=mere?RM[great?LOUT:cellOf(...middle(mere))]:river?river[1]:metresAt(x,y);   // the great lake is one level; its drawn shore runs past its cells
     return row('Height',`${near10(metres)} m${mere||river?' · water level':' above the sea'}${depth?` · about ${depth} m deep here`:''}`); };
 
+  // all that its entry in bestiary/ says of a creature, and the creatures a mark is named for
+  const sheetOf=(says,title='')=>`${title}<p>${says}</p>${facts(BEAST.get(says).sheet)}`, bothNames=({name,turkish})=>[...new Set([name,turkish])].join(' · ');
+  const livesAt=m=>(m?.name?.what||'').split(' and ').map(saysOf).filter(says=>BEAST.has(says));
+
   const about=m=>m.tip+heightNote(m.x,m.y,!!m.more).replace('Height',m.pictured?'Ground':'Height');
   const textAt=(m,x,y,all)=>m?about(m):heartAt(x,y)?groundNote(x,y,all):(plotAt(x,y)?.tip||wayNote(x,y)||waterNote(x,y)||groundNote(x,y,all))+heightNote(x,y);
   // a finger can tap the words of the note itself; a cursor needs the panel for them
-  const note=(x,y)=>{ const m=markAt(x,y), html=termed(textAt(m,x,y)), heart=!m&&heartAt(x,y); return html+(m?.more||heart||!FINGER&&html.includes('<dfn')?`<div class="more">${FINGER?'Tap':'Click'} for ${heart?`all that lives in ${heart.name}`:'details'}</div>`:''); };
+  const note=(x,y)=>{ const m=markAt(x,y), html=termed(textAt(m,x,y)), heart=!m&&heartAt(x,y); return html+(m?.more||livesAt(m).length||heart||!FINGER&&html.includes('<dfn')?`<div class="more">${FINGER?'Tap':'Click'} for ${heart?`all that lives in ${heart.name}`:'details'}</div>`:''); };
 
   // the side panel: the note in full, with everything a settlement lives on, or what the sky islands are
   const info=document.getElementById('info'), body=info.querySelector('div');
   const open=(m,x,y)=>{ const text=textAt(m,x,y,true), [title,kind='']=text.split('<br>')[0].split(' <i>· '), rest=text.slice(text.indexOf('<br>')+4);
-    body.innerHTML=termed(`<div class="top" style="--realm:${REALMS[m?.realm]?.colour||'#b98a50'}">${m?`<svg viewBox="${/capital/.test(kind)?"-1.4 -2.6 3.3 3.4":/fort|watch|tower/i.test(kind)?"-1.2 -1.7 2.4 2.4":"-1.1 -1.2 2.2 2.2"}">${m.svg}</svg>`:''}<div>${title} <i>${kind.replace('</i>','')}</i></div></div>${rest}${m?.more||''}`);
+    turned.length=0; fill(`<div class="top" style="--realm:${REALMS[m?.realm]?.colour||'#b98a50'}">${m?`<svg viewBox="${/capital/.test(kind)?"-1.4 -2.6 3.3 3.4":/fort|watch|tower/i.test(kind)?"-1.2 -1.7 2.4 2.4":"-1.1 -1.2 2.2 2.2"}">${m.svg}</svg>`:''}<div>${title} <i>${kind.replace('</i>','')}</i></div></div>${rest}${m?.more||''}${livesAt(m).map(says=>sheetOf(says,`<h4>${bothNames(BEAST.get(says))}</h4>`)).join('')}`); };
+  const fill=html=>{ body.innerHTML=termed(html);
     if(innerWidth<=820&&!document.getElementById('legend').hidden) document.getElementById('key').click();   // a narrow window has room for one panel (map.css)
     info.hidden=false; info.scrollTop=0; hide(); };
+  // a click on a creature's name, here or in the note, turns the panel to its entry, and "Back" turns it back
+  const turned=[], turn=says=>{ if(info.hidden) turned.length=0; else turned.push([body.innerHTML,info.scrollTop]);
+    fill(`<div class="top"><svg viewBox="-.9 -.9 1.8 1.8">${PICTURE.get(says)||''}</svg><div><b>${bothNames(BEAST.get(says))}</b></div></div>${turned.length?'<button class="back">‹ Back</button>':''}${sheetOf(says)}`); };
+  for(const on of ['click','keydown']) document.addEventListener(on,e=>{ if(on==='keydown'&&e.key!=='Enter') return; const says=e.target.closest?.('dfn')?.dataset.says;
+    if(BEAST.has(says)) turn(says); else if(on==='click'&&e.target.className==='back'){ const [html,top]=turned.pop(); body.innerHTML=html; info.scrollTop=top; } });
   info.querySelector('button').onclick=()=>{info.hidden=def.hidden=true;};
   addEventListener('keydown',e=>{ if(e.key==='Escape') info.hidden=def.hidden=true; });
 
@@ -127,7 +137,7 @@ const noteAt=(()=>{
   // the meaning of the word under the cursor, the finger or the keyboard's focus, below it or above it where there is no room
   const named=says=>[...BEAST].filter(([s,{name}])=>s!==says&&PICTURE.has(s)&&new RegExp(`\\b${name}s?\\b`,'i').test(says)).map(([s,{name,turkish}])=>`<span class="with">${drawnOf(s)}${name}${turkish===name?'':` · ${turkish}`}</span>`).join('');   // the creatures its meaning names: the fungi of a revenant
   const explain=e=>{ const word=e.target?.closest?.('dfn'); def.hidden=!word; if(!word) return;
-    def.innerHTML=drawnOf(word.dataset.says)+(word.dataset.tr?`<b>${[...new Set([BEAST.get(word.dataset.says).name,word.dataset.tr])].join(' · ')}</b>`:'')+(word.dataset.kind&&`<i>${word.dataset.kind}</i>`)+word.dataset.says+named(word.dataset.says); const r=word.getClientRects()[0], below=r.bottom+6;
+    def.innerHTML=drawnOf(word.dataset.says)+(word.dataset.tr?`<b>${[...new Set([BEAST.get(word.dataset.says).name,word.dataset.tr])].join(' · ')}</b>`:'')+(word.dataset.kind&&`<i>${word.dataset.kind}</i>`)+word.dataset.says+named(word.dataset.says)+(word.dataset.tr?'<div class="more">Click for details</div>':''); const r=word.getClientRects()[0], below=r.bottom+6;
     def.style.left=Math.max(8,Math.min(innerWidth-def.offsetWidth-8,r.left))+'px'; def.style.top=(below+def.offsetHeight<innerHeight-8?below:r.top-def.offsetHeight-6)+'px'; };
   for(const box of [info,tip]){ for(const on of ['pointerover','focusin','click']) box.addEventListener(on,explain); for(const off of ['pointerleave','focusout']) box.addEventListener(off,()=>{def.hidden=true;});
     box.addEventListener('scroll',()=>explain({target:box.querySelector('dfn:focus-visible')})); }   // the words moved: only the one the keyboard is on keeps its box

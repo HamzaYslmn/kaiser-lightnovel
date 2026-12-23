@@ -189,7 +189,7 @@ const CREATURE_ICON=(()=>{
 })();
 // what a word says -> the picture of the creature it names; a mark for its ground shows it too, any other sight its symbol
 const saysOf=(word='')=>{ word=word.toLowerCase(); return Object.entries(TERMS).find(([forms])=>forms.split('|').some(f=>f===word||f+'s'===word))?.[1]; };
-const BEAST=new Map(Object.entries(TURKISH).map(([name,turkish])=>[saysOf(name),{name,turkish}]).filter(([says])=>says));   // what a word says -> the creature of bestiary/ it names, plants too
+const BEAST=new Map(Object.entries(TURKISH).map(([name,turkish])=>[saysOf(name),{name,turkish,sheet:SHEETS[name]}]).filter(([says])=>says));   // what a word says -> the creature of bestiary/ it names, plants too
 // A ground's life in two: the creatures of bestiary/, each with where or when it is met there, and the ordinary rest, still as words.
 // "in the north" at the head of a clause holds for the whole of it, "on the rim" after an "and" for the names before it.
 const lifeOf=life=>{ const unique=[], ordinary=[];

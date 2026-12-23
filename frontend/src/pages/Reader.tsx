@@ -16,7 +16,7 @@ export default function Reader() {
   const { bookSlug, pageSlug } = useParams();
   const book = books.find((b) => b.slug === bookSlug);
   const index = book?.pages.findIndex((p) => p.slug === pageSlug) ?? -1;
-  if (!book || index < 0) return <Navigate to="/" replace />;
+  if (!book || index < 0) return <Navigate to={book ? `/reader/${book.slug}` : '/'} replace />;
   return <Chapter key={`${bookSlug}/${pageSlug}`} book={book} index={index} />;
 }
 
@@ -91,7 +91,7 @@ function Chapter({ book, index }: { book: Book; index: number }) {
         className={`fixed inset-x-0 top-0 z-10 border-b border-(--line) bg-(--bg) transition-transform duration-200 focus-within:translate-y-0 ${bar && !editing ? '' : '-translate-y-full'}`}
       >
         <div className="mx-auto flex max-w-3xl items-center gap-1 px-2 py-1">
-          <Link to="/" aria-label="Ana sayfa" title="Ana sayfa" className={icon}><ArrowLeft size={20} /></Link>
+          <Link to={`/reader/${book.slug}`} aria-label="Kitabın sayfası" title="Kitabın sayfası" className={icon}><ArrowLeft size={20} /></Link>
           <p className="min-w-0 flex-1 truncate text-sm">{page.title}</p>
           <a href={`${import.meta.env.BASE_URL}map/`} aria-label="Dünya haritası" title="Dünya haritası" className={icon}><MapIcon size={20} /></a>
           <button type="button" onClick={() => setOpen('contents')} aria-label="Bölümler" title="Bölümler" className={icon}><List size={20} /></button>

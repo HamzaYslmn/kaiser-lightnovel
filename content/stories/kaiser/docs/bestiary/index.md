@@ -229,6 +229,7 @@ of four kinds:
 Every entry is a `## Name (*Turkish name*)` heading and then these fields in this order, one `- Field:` line each. Size, Mana,
 Habitat, Magic, Danger and Parts are always there, with `none` where there is none; the others only where there is something
 to say. Whatever only this creature has (a queen hunt, a rider's load) comes last. The build stops at an entry that differs.
+A click on a creature on the map shows all of them.
 
 - `> **Name:**` what it is, in one or two short sentences; the map shows this line, so it is said nowhere else
   ([how](../world/glossary.md#words-the-map-explains)). An entry the map never names has a What line instead

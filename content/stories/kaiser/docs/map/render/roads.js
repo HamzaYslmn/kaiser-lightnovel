@@ -85,5 +85,4 @@ const CROSSINGS=[];
 // shore (the dark rim). Done after drainage and roads, which keep reading the old sea level.
 FOOT=0; for(let i=0;i<N;i++) if(land[i]&&Mb[i]>0&&Mb[i]<=.005) Hh[i]+=foot(i,Mb[i]);   // the skirt's cut, filled in (relief.js)
 eachPixel((i,x,y)=>{if(!land[i]&&dLand[i]<1) Hh[i]=heightAt(i,x,y);});
-const Hb=blur(Hh,1.2);   // where terrain sits below its surroundings (valleys, gullies) it is shaded deeper
 });

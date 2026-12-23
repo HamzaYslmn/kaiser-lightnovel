@@ -9,7 +9,7 @@ export default function Pagination({ book, prev, next }: { book: Book; prev?: Ch
       <Link to={next ? `/reader/${book.slug}/${next.slug}` : '/'} className={`${card} justify-end text-right sm:order-2`}>
         <span className="min-w-0">
           <span className="block text-xs text-(--muted)">{next ? 'Sonraki bölüm' : 'Son bölümü okudun'}</span>
-          <span className="font-medium">{next ? next.title : 'Ana sayfa'}</span>
+          <span className="font-medium">{next ? next.title : 'Kütüphane'}</span>
         </span>
         <ChevronRight size={18} className="shrink-0 text-(--accent)" />
       </Link>

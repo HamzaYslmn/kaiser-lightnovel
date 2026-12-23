@@ -80,7 +80,8 @@ Locals only call a seating good or bad. Joining end to end is guild knowledge.
   quarter; past that the next charge would fall inside the smoke line. A stone that smoked, or was ever
   cut, never refills.
 - **A used stone shows.** Freshly filled, it still holds less than a new one of its size, and the
-  [mana-density plate](fundamentals.md#1-what-mana-is) gives it away. So it sells for less
+  [mana-density plate](fundamentals.md#1-what-mana-is) gives it away. A master needs no plate:
+  he sees with his own eyes how much a stone holds and whether it has been used. A used one sells for less
   ([price rule](../economy/hunting.md#stone-grades)).
 - **So the Wells hold the war stones.** Whoever keeps a cradle decides whose stone fills, and cradles take
   only sealed stones. That, the ink trees and the pull of power are why Wells are fought for.

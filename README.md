@@ -18,6 +18,7 @@ sigortası tedavisini karşılamadığı için ölen bir mühendis bu dünyada u
 - Her kitap `content/stories/<kitap>/` klasöründedir: adı ile tanıtımı `book.json`, bölümleri
   `chapters/`, görselleri `assets/` içinde durur. Yeni bir klasör açınca site kitabı kendiliğinden listeler.
 - Her bölüm için ayrı bir HTML sayfası derlenir. Site haritası ile `robots.txt` da derlemede üretilir.
+- Site telefona ve bilgisayara uygulama gibi kurulur. Bütün bölümler ilk açılıştan sonra internetsiz de okunur.
 - Dünya haritası `content/stories/kaiser/docs/map/` klasöründedir.
 
 ## Lisans

@@ -145,6 +145,14 @@ Hearts are darker and stranger than rims.
 - Life: feather grass, wormwood, thistles; gazelles, foxes, bustards, small walking mushrooms after rain; in the
   north wild horses, saiga and branchhorns
 
+### Dry upland `dry_steppe`
+
+- Look: pale clay, grey wormwood, cracked flats
+- About: Too little rain falls here for grass to close over the ground.
+- Way: open
+- Going: Hard clay, cut by dry ravines. The flats are smooth as a floor. Carry water for the whole way.
+- Life: wormwood, feather grass in the hollows; saiga, foxes, ground squirrels, bustards, adders
+
 ### Marsh `marsh`
 
 - Look: still blue water with a breath of green, reeds

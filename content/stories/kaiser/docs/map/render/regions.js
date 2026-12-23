@@ -18,6 +18,7 @@ const PAL={ice_tundra:[[122,132,118],[98,112,100],[150,156,146]],alpine:[[96,116
   honey_flat:[[214,146,34],[240,190,92],[84,92,50]],honey_terraces:[[176,102,22],[122,66,16],[248,208,122]],syrup_shore:[[104,74,48],[74,54,38],[166,108,44]],glass_desert:[[190,190,104],[150,156,84],[236,236,200]],
   crystal_barrens:[[84,104,146],[62,76,112],[130,184,226]],crooked_forest:[[54,70,48],[36,50,40],[104,100,54]],red_forest:[[150,78,42],[110,56,38],[122,108,94]],
   glow_barrens:[[62,56,52],[34,31,33],[112,122,112]],peat_bog:[[74,58,42],[44,35,29],[20,22,25]],
+  dry_steppe:[[178,160,124],[160,144,114],[208,196,164]],
   shift_marsh:[[124,148,92],[80,116,74],[30,66,66]],dry_ridge:[[216,200,160],[188,174,132],[128,134,88]]};
 const SEAB=k=>!!k&&k.endsWith('_sea');
 const latBiome=y=>y<16?'ice_tundra':y<30||y>104?'taiga':y<46||y>90?'temperate_forest':y<55||y>78?'monsoon_forest':'thorn_scrub';
@@ -36,6 +37,9 @@ function shapeW(s,x,y,edge=.8){
   if(s.poly){const d=segD(s.poly,x,y); return sm(0,edge,(pip(s.poly,x,y)?d:-d)+bend);}
   const [cx,cy,a,b]=s.e, u=(x-cx)/a, v=(y-cy)/b, e=Math.sqrt(u*u+v*v); return sm(0,edge,(1-e)*Math.min(a,b)+bend);
 }
+// the dry upland in the northeast of Velika Step; hills.js raises it
+const UPLAND=[[82.9,34.9],[85,35.2],[87.2,36.8],[88.8,39],[89.4,41.6],[88.7,43.4],[86.9,43.6],[85.3,43],[84.1,41.6],[83.7,39.9],[83.3,38.2],[82.7,36.4]];
+const DRIED=[87.27,40.64], bed=(x,y)=>Math.hypot(x-DRIED[0],(y-DRIED[1])*.85);   // the lake that dried out on it, and how far a point is from its middle
 // [biome, ellipse [x,y,rx,ry], outline or {line, w: half its width}, edge width]; mana-born zones cut hard: one step and the ground is something else
 const ZONES_B=[...MIRES.map(m=>shape({id:'violet_mire',e:[m.x,m.y,m.rx,m.ry]})),...[
   ['savanna',[[44,51],[45,50.45],[46,50.1],[47,50],[48,50.1],[49,50.45],[49.8,51],[51.4,50.7],[51.6,51.95],[46.5,51.95],[44,51.9]],.3],   // Meliket: the pasture north of the river (the marsh over it comes below),
@@ -49,6 +53,8 @@ const ZONES_B=[...MIRES.map(m=>shape({id:'violet_mire',e:[m.x,m.y,m.rx,m.ry]})),
   ['monsoon_forest',[129,45.5,3.5,3]],['monsoon_forest',[130,84,3,3]],['reg',[99.5,54.5,3.5,2.5],1.2],['glass_desert',[108.5,60.5,2,1.5],.3],
   ['karst_spires',[90.5,75.5,1.8,3.5],.9],['reg',[103,80,3,2],1],['crystal_barrens',[138,52.5,1.6,1.2],.3],
   ['karst_spires',[43,47.5,1.8,1.3],.6],['rime_hollow',[46.5,44,1.1,.9],.3],['crystal_barrens',[49.5,18.5,1.2,.9],.3],['salt_pan',[105.5,38,1.6,1],.5],
+  ['tall_steppe',[80.2,35.8,1.5,.9],.7],['tall_steppe',[74.1,41.9,1.3,1.1],.7],   // Velika Step: the grass is a giant round the ants' nests and by the wolves' wood too,
+  ['dry_steppe',UPLAND,1.1],['dry_steppe',[83.4,48.5,2,.9],.8],   // and in the northeast and on the southern hills hardly any rain falls
   ['blight_barrens',[[79.1,43.3],[78,43],[77.3,42.3],[77.6,41.6],[76.7,41.2],[75.9,40.7],[76.2,40.1],[77.2,40.2],[77.5,39.5],[76.8,38.9],[76.5,38],[77.1,37.6],[77.9,38.1],[78.4,37.8],[78.2,37],[78.7,36.3],[79.4,36.6],[79.5,37.5],[80.3,37.9],[81,37.2],[81.9,37],[82.4,37.7],[81.7,38.5],[81.8,39.3],[82.7,39.7],[83.1,40.4],[82.2,40.9],[81.2,40.6],[80.8,41.3],[81.2,42],[80.7,42.7],[80,42.8]],.3],   // the curse of Volna: from the well north up the river, over what was the kingdom,
   ['blight_barrens',[75.5,39.1,.5,.4],.3],['blight_barrens',[83.6,38.9,.6,.4],.3],['blight_barrens',[80.6,36.3,.45,.5],.3],   // and where it has jumped into the sound grass
   ['salt_pan',[60.5,60.8,1.2,.8],.4],['geyser_field',[60,25,1.2,.9],.45],['crystal_barrens',[93,35,1.4,1],.3],['crystal_barrens',[101.5,94,1.5,1],.3],

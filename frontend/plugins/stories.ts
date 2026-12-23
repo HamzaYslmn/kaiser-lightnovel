@@ -1,5 +1,5 @@
 // MARK: - Vite plugin: the stories
-// Reads content/stories/<book>/chapters/*.mdx and gives the site:
+// Reads content/stories/<book>/book.json (title, about) and its chapters/*.mdx, and gives the site:
 //   • virtual:books       every book with its chapters' titles, covers and reading times
 //   • import '*.mdx'      { html, raw }: the text is made into HTML here, so no markdown parser reaches the reader
 //   • reader/<book>/<chapter>.html   a real page per chapter, so a shared or refreshed link opens
@@ -36,7 +36,7 @@ export function toHtml(body: string): string {
 function readBooks(dir: string) {
   return readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((book) => {
     const chapters = join(dir, book.name, 'chapters');
-    if (!existsSync(chapters)) return { slug: book.name, title: '', pages: [] };
+    if (!existsSync(chapters)) return { slug: book.name, title: '', about: '', pages: [] };
     const files = readdirSync(chapters).filter((f) => f.endsWith('.mdx')).map((f) => join(chapters, f));
     const pages = files.map((file) => {
       const { title, cover, body } = parse(readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
@@ -46,9 +46,11 @@ function readBooks(dir: string) {
         minutes: Math.max(1, Math.round(body.split(/\s+/).length / WORDS_A_MINUTE)),
       };
     }).sort((a, b) => a.slug.localeCompare(b.slug, undefined, { numeric: true }));
-    const title = book.name.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-    return { slug: book.name, title, pages };
-  }).filter((b) => b.pages.length);
+    const card = join(dir, book.name, 'book.json');
+    const { title = book.name, about = '' } = existsSync(card) ? JSON.parse(readFileSync(card, 'utf8')) as { title?: string; about?: string } : {};
+    return { slug: book.name, title, about, pages };
+  }).filter((b) => b.pages.length)
+    .sort((a, b) => Number(b.slug === 'kaiser') - Number(a.slug === 'kaiser') || a.title.localeCompare(b.title, 'tr')); // the first book leads
 }
 
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -82,16 +84,24 @@ export default function stories(dir: string, siteUrl: string): Plugin {
       if (index?.type !== 'asset') return this.error('index.html is missing from the bundle');
       const shell = String(index.source);
       const emit = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source });
-      const cover = (path: string) => {
-        const name = path.split('/').pop();
-        const file = name && Object.values(bundle).find((f) => f.type === 'asset' && f.names.includes(name));
+      const cover = (book: string, path: string) => {
+        const name = path && `/${book}/assets/${path.split('/').pop()}`;
+        const file = name && Object.values(bundle).find((f) => f.type === 'asset' && f.originalFileNames.some((o) => o.endsWith(name)));
         return file ? `${siteUrl}/${file.fileName}` : '';
       };
       const urls = [`${siteUrl}/`];
 
       const books = readBooks(dir);
-      const first = cover(books.find((b) => b.slug === 'kaiser')?.pages[0].cover ?? '');
-      const pageOf = (image: string) => shell.replaceAll('%COVER%', image || first);
+      const front = (b: (typeof books)[number]) => cover(b.slug, b.pages[0].cover);
+      const person = { '@type': 'Person', name: 'hamzayslmn', url: 'https://github.com/hamzayslmn' };
+      const cards = books.map((b) => ({
+        '@type': 'Book', name: b.title, description: b.about, image: front(b) || undefined, url: `${siteUrl}/reader/${b.slug}/${b.pages[0].slug}`,
+        inLanguage: 'tr-TR', genre: ['Fantastik', 'Isekai'], bookFormat: 'https://schema.org/EBook', author: person,
+      }));
+      const site = { '@type': 'WebSite', name: 'Kaiser Dünyası', url: `${siteUrl}/`, inLanguage: 'tr-TR', author: person };
+      const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, ...cards] }).replace(/</g, '\\u003c');
+      const pageOf = (image: string) => shell.replaceAll('%COVER%', image || front(books[0]))
+        .replace('</head>', () => `  <script type="application/ld+json">${graph}</script>\n  </head>`);
       index.source = pageOf('');
       emit('404.html', pageOf(''));
 
@@ -100,7 +110,7 @@ export default function stories(dir: string, siteUrl: string): Plugin {
         const title = escape(`${page.title} | ${book.title}`);
         const about = escape(page.body.replace(/^\d+ - |[*_#>]/gm, '').replace(/\s+/g, ' ').slice(0, 170).replace(/ \S*$/, '…'));
         urls.push(url);
-        emit(`reader/${book.slug}/${page.slug}.html`, pageOf(cover(page.cover))
+        emit(`reader/${book.slug}/${page.slug}.html`, pageOf(cover(book.slug, page.cover) || front(book))
           .replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`)
           .replace(/(<link rel="canonical" href=")[^"]*/, (_m, a) => a + url)
           .replace(/(<meta property="og:url" content=")[^"]*/, (_m, a) => a + url)

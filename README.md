@@ -1,14 +1,13 @@
-# Kaiser
+# Kaiser Dünyası
 
-Türkçe fantastik roman. **[hamzayslmn](https://github.com/hamzayslmn)** tarafından yazılmıştır.
+Türkçe fantastik roman serisi. **[hamzayslmn](https://github.com/hamzayslmn)** tarafından yazılmıştır.
 
 📖 **Oku:** https://hamzayslmn.github.io/kaiser-lightnovel/
 
 🗺️ **Dünya haritası:** https://hamzayslmn.github.io/kaiser-lightnovel/map/
 
-2053 Anakara'da sigortası tedavisini karşılamadığı için ölen bir mühendis, manayla işleyen ve
-makinelerini kimsenin anlamadığı bir dünyada uyanır. Bu depoda ana hikâye ile yan hikâyeleri
-bulunur, yeni bölümler düzenli olarak eklenir.
+Manayla işleyen bir dünyada geçen Türkçe fantastik romanlar. İlk kitap **Kaiser**: 2053 Anakara'da
+sigortası tedavisini karşılamadığı için ölen bir mühendis bu dünyada uyanır.
 
 - **Tür:** Fantastik, isekai, bilim fantezisi
 - **Dil:** Türkçe
@@ -16,8 +15,8 @@ bulunur, yeni bölümler düzenli olarak eklenir.
 ## Teknik
 
 - Okuma sitesi React ve Vite ile yapılır, GitHub Pages üzerinde yayımlanır.
-- Ana hikâye `content/stories/kaiser/chapters/` klasöründedir. Yan hikâye için
-  `content/stories/<hikâye>/chapters/` klasörü açmak yeter, site onu kendiliğinden listeler.
+- Her kitap `content/stories/<kitap>/` klasöründedir: adı ile tanıtımı `book.json`, bölümleri
+  `chapters/`, görselleri `assets/` içinde durur. Yeni bir klasör açınca site kitabı kendiliğinden listeler.
 - Her bölüm için ayrı bir HTML sayfası derlenir. Site haritası ile `robots.txt` da derlemede üretilir.
 - Dünya haritası `content/stories/kaiser/docs/map/` klasöründedir.
 
